@@ -1,25 +1,41 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<title>Pantallas con pista</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jincana</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <main>
+    <section id="teamSelector" class="panel">
+      <h1>Jincana</h1>
+      <p class="intro">Selecciona tu equipo para comenzar</p>
+      <div id="teamList" class="team-list"></div>
+      <p id="selectorError" class="error hidden"></p>
+    </section>
 
-<div id="container">
-  <h2 id="title"></h2>
-  <img id="image" src="" alt="Imagen principal">
-  <p id="text"></p>
+    <section id="container" class="panel hidden">
+      <div class="top-bar">
+        <span id="teamName" class="team-name"></span>
+        <button id="changeTeamBtn" class="secondary-button" type="button">Cambiar equipo</button>
+      </div>
 
-  <input id="passInput" type="password" placeholder="Contraseña">
-  <button id="goBtn">Aceptar</button>
-  <p id="errorMsg" class="hidden"></p>
+      <h2 id="title"></h2>
+      <img id="image" src="" alt="Imagen de la prueba">
+      <p id="text"></p>
 
-  <button id="hintBtn">Pista</button>
-  <img id="hintImg" class="hidden" src="" alt="Pista">
-</div>
+      <div id="answerArea">
+        <input id="passInput" type="password" placeholder="Contraseña" autocomplete="off">
+        <button id="goBtn" type="button">Aceptar</button>
+      </div>
+      <p id="errorMsg" class="error hidden"></p>
 
-<script src="script.js"></script>
+      <button id="hintBtn" type="button" class="hint-button">Pista</button>
+      <img id="hintImg" class="hidden" src="" alt="Pista">
+    </section>
+  </main>
+
+  <script src="script.js"></script>
 </body>
 </html>
