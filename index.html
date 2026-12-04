@@ -4,15 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jincana</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="./styles.css?v=20261204-2">
 </head>
 <body>
   <main>
     <section id="teamSelector" class="panel">
       <h1>Jincana</h1>
       <p class="intro">Selecciona tu equipo para comenzar</p>
-      <div id="teamList" class="team-list"></div>
-      <p id="selectorError" class="error hidden"></p>
+      <p id="loadingTeams" class="loading">Cargando equipos...</p>
+      <div id="teamList" class="team-list">
+        <!-- Opciones de respaldo: JavaScript las sustituye al leer JSON/equipos.json -->
+        <button class="team-button" type="button" data-file="CumpleJ.json" data-name="CumpleJ">CumpleJ</button>
+        <button class="team-button" type="button" data-file="EquipoRojo.json" data-name="Equipo Rojo">Equipo Rojo</button>
+        <button class="team-button" type="button" data-file="EquipoVerde.json" data-name="Equipo Verde">Equipo Verde</button>
+      </div>
+      <p id="selectorError" class="error hidden" role="alert"></p>
     </section>
 
     <section id="container" class="panel hidden">
@@ -20,22 +26,18 @@
         <span id="teamName" class="team-name"></span>
         <button id="changeTeamBtn" class="secondary-button" type="button">Cambiar equipo</button>
       </div>
-
       <h2 id="title"></h2>
       <img id="image" src="" alt="Imagen de la prueba">
       <p id="text"></p>
-
       <div id="answerArea">
         <input id="passInput" type="password" placeholder="Contraseña" autocomplete="off">
         <button id="goBtn" type="button">Aceptar</button>
       </div>
-      <p id="errorMsg" class="error hidden"></p>
-
+      <p id="errorMsg" class="error hidden" role="alert"></p>
       <button id="hintBtn" type="button" class="hint-button">Pista</button>
       <img id="hintImg" class="hidden" src="" alt="Pista">
     </section>
   </main>
-
-  <script src="script.js"></script>
+  <script src="./script.js?v=20261204-2" defer></script>
 </body>
 </html>

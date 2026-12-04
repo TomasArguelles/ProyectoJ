@@ -4,35 +4,56 @@ let index = 0;
 let currentTeam = null;
 
 const $ = (id) => document.getElementById(id);
+const PROJECT_BASE = new URL("./", document.baseURI);
+
+function projectFile(path) {
+  return new URL(path, PROJECT_BASE).toString();
+}
+
+function showSelectorError(message) {
+  const error = $("selectorError");
+  error.textContent = message;
+  error.classList.remove("hidden");
+}
 
 async function loadTeamCatalog() {
-  const selectorError = $("selectorError");
+  const loading = $("loadingTeams");
+  const teamList = $("teamList");
 
   try {
-    const response = await fetch("JSON/equipos.json");
+    const response = await fetch(projectFile("JSON/equipos.json"), { cache: "no-store" });
     if (!response.ok) {
-      throw new Error(`Error HTTP ${response.status}`);
+      throw new Error(`HTTP ${response.status} al solicitar JSON/equipos.json`);
     }
 
     const data = await response.json();
-    if (!Array.isArray(data.teams)) {
-      throw new Error("El catálogo no contiene una lista válida de equipos.");
+    if (!Array.isArray(data.teams) || data.teams.length === 0) {
+      throw new Error('El archivo JSON/equipos.json no contiene una lista "teams" válida.');
     }
 
     teams = data.teams;
     renderTeamSelector();
+    loading.classList.add("hidden");
 
-    // Recupera el equipo elegido durante esta pestaña/sesión.
     const savedTeamId = sessionStorage.getItem("jincanaTeam");
     const savedTeam = teams.find((team) => team.id === savedTeamId);
-    if (savedTeam) {
-      await selectTeam(savedTeam);
-    }
+    if (savedTeam) await selectTeam(savedTeam);
   } catch (error) {
     console.error("No se pudo cargar el catálogo de equipos:", error);
-    selectorError.textContent =
-      "No se ha podido cargar la lista de equipos. Comprueba que JSON/equipos.json existe y que la página se sirve mediante HTTP/HTTPS.";
-    selectorError.classList.remove("hidden");
+    loading.classList.add("hidden");
+    // Los botones de respaldo del HTML siguen disponibles y permiten continuar.
+    document.querySelectorAll("#teamList [data-file]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectTeam({
+          id: button.dataset.file,
+          name: button.dataset.name,
+          file: button.dataset.file
+        });
+      }, { once: true });
+    });
+    showSelectorError(
+      `No se ha podido leer JSON/equipos.json (${error.message}). Se muestran las opciones de respaldo; revisa que el archivo esté subido en la carpeta JSON con ese nombre exacto.`
+    );
   }
 }
 
@@ -41,6 +62,11 @@ function renderTeamSelector() {
   teamList.replaceChildren();
 
   teams.forEach((team) => {
+    if (!team || !team.id || !team.name || !team.file) {
+      console.warn("Entrada de equipo incompleta:", team);
+      return;
+    }
+
     const button = document.createElement("button");
     button.type = "button";
     button.className = "team-button";
@@ -48,21 +74,24 @@ function renderTeamSelector() {
     button.addEventListener("click", () => selectTeam(team));
     teamList.appendChild(button);
   });
+
+  if (!teamList.children.length) {
+    showSelectorError("No hay equipos válidos en JSON/equipos.json.");
+  }
 }
 
 async function selectTeam(team) {
-  const selectorError = $("selectorError");
-  selectorError.classList.add("hidden");
+  $("selectorError").classList.add("hidden");
 
   try {
-    const response = await fetch(`JSON/${encodeURIComponent(team.file)}`);
+    const response = await fetch(projectFile(`JSON/${team.file}`), { cache: "no-store" });
     if (!response.ok) {
-      throw new Error(`No se pudo cargar ${team.file} (HTTP ${response.status})`);
+      throw new Error(`HTTP ${response.status} al solicitar JSON/${team.file}`);
     }
 
     const data = await response.json();
     if (!Array.isArray(data.screens) || data.screens.length === 0) {
-      throw new Error(`${team.file} no contiene pruebas en "screens".`);
+      throw new Error(`${team.file} no contiene una lista "screens" válida.`);
     }
 
     currentTeam = team;
@@ -76,9 +105,9 @@ async function selectTeam(team) {
     render();
   } catch (error) {
     console.error("Error cargando el equipo:", error);
-    selectorError.textContent =
-      `No se ha podido cargar ${team.name}. Comprueba que existe el archivo JSON/${team.file} y que su contenido es JSON válido.`;
-    selectorError.classList.remove("hidden");
+    showSelectorError(
+      `No se ha podido cargar ${team.name}: ${error.message}. Comprueba que el archivo existe dentro de JSON/.`
+    );
   }
 }
 
@@ -88,7 +117,7 @@ function render() {
 
   $("title").textContent = screen.title ?? "";
   $("text").textContent = screen.text ?? "";
-  $("image").src = screen.image ?? "";
+  $("image").src = screen.image ? projectFile(screen.image) : "";
   $("image").alt = screen.title ?? "Imagen de la prueba";
 
   const input = $("passInput");
@@ -102,9 +131,8 @@ function render() {
   hintImage.classList.add("hidden");
 
   hintButton.style.display = screen.hint ? "inline-block" : "none";
-  hintImage.src = screen.hint ?? "";
+  hintImage.src = screen.hint ? projectFile(screen.hint) : "";
 
-  // Una prueba con pass null es una pantalla informativa/final.
   const requiresPassword = screen.pass !== null && screen.pass !== undefined;
   input.style.display = requiresPassword ? "inline-block" : "none";
   button.style.display = requiresPassword ? "inline-block" : "none";
@@ -113,21 +141,17 @@ function render() {
 function checkPassword() {
   const input = $("passInput");
   const message = $("errorMsg");
-  const requiredPassword = screens[index].pass;
+  const requiredPassword = screens[index]?.pass;
 
   if (input.value === requiredPassword) {
     message.classList.add("hidden");
     input.classList.remove("shake");
     index += 1;
-
-    if (index < screens.length) {
-      render();
-    }
+    if (index < screens.length) render();
   } else {
     message.textContent =
       "Uh oh, pregunta a Tomás si lo has escrito bien o vuelve a darle otra vuelta ;3";
     message.classList.remove("hidden");
-
     input.classList.remove("shake");
     void input.offsetWidth;
     input.classList.add("shake");
@@ -139,7 +163,6 @@ function changeTeam() {
   currentTeam = null;
   screens = [];
   index = 0;
-
   $("container").classList.add("hidden");
   $("teamSelector").classList.remove("hidden");
   $("errorMsg").classList.add("hidden");
@@ -150,12 +173,10 @@ $("goBtn").addEventListener("click", checkPassword);
 $("passInput").addEventListener("keydown", (event) => {
   if (event.key === "Enter") checkPassword();
 });
-
 $("hintBtn").addEventListener("click", () => {
   $("hintImg").classList.remove("hidden");
   $("hintBtn").style.display = "none";
 });
-
 $("changeTeamBtn").addEventListener("click", changeTeam);
 
 loadTeamCatalog();

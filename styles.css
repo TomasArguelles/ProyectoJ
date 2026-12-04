@@ -169,3 +169,8 @@ button:focus-visible, input:focus-visible {
     width: 100%;
   }
 }
+
+.loading {
+  font-size: 14px;
+  color: #8064a8;
+}
