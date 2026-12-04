@@ -1,0 +1,19 @@
+{
+  "teams": [
+    {
+      "id": "cumplej",
+      "name": "CumpleJ",
+      "file": "CumpleJ.json"
+    },
+    {
+      "id": "rojo",
+      "name": "Equipo Rojo",
+      "file": "EquipoRojo.json"
+    },
+    {
+      "id": "verde",
+      "name": "Equipo Verde",
+      "file": "EquipoVerde.json"
+    }
+  ]
+}
